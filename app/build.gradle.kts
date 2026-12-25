@@ -65,6 +65,13 @@ android {
     buildFeatures {
         viewBinding = true
     }
+
+    lint {
+        // AGP 8.7's bundled lint crashes analyzing Kotlin 2.2 code
+        // ("KaCallableMemberCall ... interface was expected"); keep release
+        // builds green until the project moves to a newer AGP.
+        checkReleaseBuilds = false
+    }
 }
 
 dependencies {
