@@ -52,6 +52,10 @@
             android:exported="false"
             android:configChanges="orientation|screenSize" />
 
+        <activity
+            android:name=".ui.settings.DnsSettingsActivity"
+            android:exported="false" />
+
         <service
             android:name=".service.ReaderService"
             android:exported="false"

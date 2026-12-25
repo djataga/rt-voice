@@ -7,6 +7,7 @@
     android:orientation="vertical">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
@@ -18,7 +19,7 @@
             app:title="@string/watch_title" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <WebView
+    <org.mozilla.geckoview.GeckoView
         android:id="@+id/webView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

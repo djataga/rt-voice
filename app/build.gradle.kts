@@ -14,14 +14,20 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "com.rtvvoice.app"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.rtvvoice.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
+
+        // GeckoView ships all four ABIs (a huge install either way); keep only
+        // the ones the physical devices and the emulator actually run on.
+        ndk {
+            abiFilters += setOf("arm64-v8a", "x86_64")
+        }
     }
 
     signingConfigs {
@@ -79,7 +85,13 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.squareup.retrofit2:converter-scalars:2.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+
+    // GeckoView replaces the platform WebView so every web view follows the
+    // app-wide DNS-over-HTTPS setting (see WebEngine). 142 is the newest
+    // release whose androidx dependencies still fit this AGP/compileSdk.
+    implementation("org.mozilla.geckoview:geckoview:142.0.20250827004350")
     implementation("com.google.code.gson:gson:2.11.0")
 
     implementation("io.coil-kt:coil:2.7.0")

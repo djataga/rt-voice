@@ -16,6 +16,7 @@ import com.rtvvoice.app.data.api.NewsRepository
 import com.rtvvoice.app.databinding.ActivityMainBinding
 import com.rtvvoice.app.ui.bookmarks.BookmarksActivity
 import com.rtvvoice.app.ui.news.NewsFragment
+import com.rtvvoice.app.ui.settings.DnsSettingsActivity
 import com.rtvvoice.app.ui.shows.ShowsFragment
 import com.rtvvoice.app.ui.social.SocialFragment
 import com.rtvvoice.app.ui.watch.WatchFragment
@@ -118,6 +119,10 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         R.id.action_bookmarks -> {
             startActivity(Intent(this, BookmarksActivity::class.java))
+            true
+        }
+        R.id.action_dns -> {
+            startActivity(Intent(this, DnsSettingsActivity::class.java))
             true
         }
         R.id.action_about -> {

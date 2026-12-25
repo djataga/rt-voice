@@ -1,6 +1,7 @@
 package com.rtvvoice.app.data
 
 import com.rtvvoice.app.util.RssParser
+import com.rtvvoice.app.web.WebEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -17,6 +18,7 @@ object SocialRepository {
     private const val CACHE_TTL_MS = 10 * 60 * 1000L
 
     private val client = OkHttpClient.Builder()
+        .dns(WebEngine.okDns)
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()

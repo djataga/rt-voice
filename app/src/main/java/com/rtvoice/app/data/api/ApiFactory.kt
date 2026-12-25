@@ -1,6 +1,7 @@
 package com.rtvvoice.app.data.api
 
 import com.rtvvoice.app.data.Edition
+import com.rtvvoice.app.web.WebEngine
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -16,6 +17,7 @@ object ApiFactory {
 
     fun createApi(edition: Edition): NewsApi {
         val client = OkHttpClient.Builder()
+            .dns(WebEngine.okDns)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .build()

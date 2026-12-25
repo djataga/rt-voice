@@ -21,6 +21,7 @@ Thumbs.db
 # Session tooling artifacts
 .mimosa/
 .kotlin/
+.zcode/
 
 # Release signing (never commit keys or credentials)
 *.jks

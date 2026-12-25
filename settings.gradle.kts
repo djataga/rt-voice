@@ -17,6 +17,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // GeckoView, the app's web engine (needed for the app-wide DoH setting).
+        maven { url = uri("https://maven.mozilla.org/maven2") }
     }
 }
 

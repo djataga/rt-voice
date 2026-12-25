@@ -1,38 +1,38 @@
 package com.rtvvoice.app.ui.web
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.rtvvoice.app.databinding.ActivityWebBinding
+import com.rtvvoice.app.web.WebEngine
+import org.mozilla.geckoview.GeckoSession
 
 /**
  * In-app browser for the live site players (Rumble / Odysee / VK embeds),
  * which cannot be played by the app's media player directly.
  *
- * Implements the HTML5 Fullscreen API (custom views) so the site players'
- * fullscreen buttons work — without a WebChromeClient they are silently
- * ignored by WebView.
+ * Implements the HTML5 Fullscreen API (ContentDelegate.onFullScreen) so the
+ * site players' fullscreen buttons work — while the page is fullscreen the
+ * toolbar, system bars and orientation follow it, mirroring what the old
+ * WebView did with a WebChromeClient custom view. Gecko keeps the page inside
+ * its own view; there is no separate video view to reparent.
  */
 class LiveWebActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityWebBinding
+    private var session: GeckoSession? = null
 
-    private var customView: View? = null
-    private var customViewCallback: WebChromeClient.CustomViewCallback? = null
-    @SuppressLint("SetJavaScriptEnabled")
+    /** Mirrors NavigationDelegate.onCanGoBack — GeckoView has no synchronous probe. */
+    private var canGoBack = false
+    private var inHtmlFullscreen = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityWebBinding.inflate(layoutInflater)
@@ -43,54 +43,48 @@ class LiveWebActivity : AppCompatActivity() {
             title = intent.getStringExtra(EXTRA_TITLE) ?: intent.getStringExtra(EXTRA_URL)
         }
 
-        binding.webView.settings.javaScriptEnabled = true
-        binding.webView.settings.domStorageEnabled = true
-        binding.webView.settings.mediaPlaybackRequiresUserGesture = false
-        binding.webView.webViewClient = WebViewClient()
-        binding.webView.webChromeClient = object : WebChromeClient() {
-            override fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
-                if (customView != null) {
-                    callback.onCustomViewHidden()
-                    return
-                }
-                customView = view
-                customViewCallback = callback
-                val content = window.decorView.findViewById<ViewGroup>(android.R.id.content)
-                content.addView(
-                    view,
-                    FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                    ),
-                )
-                setImmersiveMode(true)
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            }
+        val session = GeckoSession()
+        this.session = session
 
-            override fun onHideCustomView() {
-                exitHtmlFullscreen()
+        session.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
+                if (fullScreen) enterHtmlFullscreen() else exitHtmlFullscreen()
             }
         }
-        binding.webView.loadUrl(intent.getStringExtra(EXTRA_URL) ?: return)
+        session.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) {
+                this@LiveWebActivity.canGoBack = canGoBack
+            }
+        }
+
+        session.open(WebEngine.runtime(this))
+        binding.webView.setSession(session)
+        intent.getStringExtra(EXTRA_URL)?.let(session::loadUri)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
-                    customView != null -> exitHtmlFullscreen()
-                    binding.webView.canGoBack() -> binding.webView.goBack()
+                    inHtmlFullscreen -> exitHtmlFullscreen()
+                    canGoBack -> session.goBack()
                     else -> finish()
                 }
             }
         })
     }
 
+    private fun enterHtmlFullscreen() {
+        inHtmlFullscreen = true
+        binding.appBar.visibility = View.GONE
+        setImmersiveMode(true)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    }
+
     /** Leaves the site's HTML5 fullscreen (back key or the site exiting it). */
     private fun exitHtmlFullscreen() {
-        val view = customView ?: return
-        (view.parent as? ViewGroup)?.removeView(view)
-        customView = null
-        customViewCallback?.onCustomViewHidden()
-        customViewCallback = null
+        if (!inHtmlFullscreen) return
+        inHtmlFullscreen = false
+        session?.exitFullScreen()
+        binding.appBar.visibility = View.VISIBLE
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         setImmersiveMode(false)
     }
@@ -115,10 +109,9 @@ class LiveWebActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        (customView?.parent as? ViewGroup)?.removeView(customView)
-        customView = null
-        customViewCallback = null
-        binding.webView.destroy()
+        session?.close()
+        binding.webView.releaseSession()
+        session = null
         super.onDestroy()
     }
 

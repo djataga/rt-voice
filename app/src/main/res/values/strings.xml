@@ -75,4 +75,21 @@
     <!-- About -->
     <string name="about_title">RT Voice</string>
     <string name="about_message">An open rebuild of the retired RT News reader with an added voice reader that speaks articles aloud.\n\nNot affiliated with or endorsed by RT. News content is delivered by the original RT mobile API; all trademarks belong to their respective owners. Intended for personal use.</string>
+
+    <!-- DNS -->
+    <string name="menu_dns">DNS server</string>
+    <string name="dns_title">DNS</string>
+    <string name="dns_intro">Resolve every address the app fetches through a DNS-over-HTTPS server of your choice instead of the phone\u2019s default DNS.</string>
+    <string name="dns_preset_cloudflare">Cloudflare (1.1.1.1)</string>
+    <string name="dns_preset_google">Google (8.8.8.8)</string>
+    <string name="dns_preset_quad9">Quad9 (9.9.9.9)</string>
+    <string name="dns_preset_system">Phone default (no DoH)</string>
+    <string name="dns_preset_custom">Custom DoH server</string>
+    <string name="dns_custom_url_hint">https://…/dns-query</string>
+    <string name="dns_apply_custom">Apply custom server</string>
+    <string name="dns_strict_title">Strict mode (DoH only)</string>
+    <string name="dns_strict_off">DoH is tried first; the phone\u2019s DNS answers only if the DoH server fails.</string>
+    <string name="dns_strict_on">Only DoH is used — pages fail to load if the server is unreachable.</string>
+    <string name="dns_applied">DNS applied</string>
+    <string name="dns_invalid_url">Enter an https:// URL</string>
 </resources>
