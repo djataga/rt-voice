@@ -207,7 +207,12 @@ class ArticleActivity : AppCompatActivity() {
         }
         articleSession?.load(
             GeckoSession.Loader()
-                .data(htmlWithBase, "text/html")
+                // Loader.data(String) builds a data: URI without escaping the
+                // payload, so the first '#' in the document starts a URI
+                // fragment and silently truncates the page — the French
+                // edition obfuscates its times with entities like 13&#104;10,
+                // exactly such a '#'. Encode the payload ourselves instead.
+                .uri("data:text/html;charset=utf-8," + Uri.encode(htmlWithBase))
                 .flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI)
         )
         binding.readerBar.visibility = View.VISIBLE
